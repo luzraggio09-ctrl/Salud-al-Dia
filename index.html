@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Salud al Día — Plataforma Digital de Servicios de Salud</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Encabezado superior con identidad y menú de navegación -->
+  <header class="app-header">
+    <div class="container header-container">
+      <div class="brand">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" stroke-linecap="round"/>
+          <rect x="2" y="2" width="20" height="20" rx="5" stroke-width="2"/>
+        </svg>
+        <div>
+          <span class="brand-name">Salud al Día</span>
+          <span class="brand-subtitle">Servicios de salud accesibles para todos</span>
+        </div>
+      </div>
+
+      <nav aria-label="Navegación entre segmentos de usuarios">
+        <ul class="nav-menu" role="tablist">
+          <li>
+            <button type="button" class="nav-btn active" data-target="pantalla-pacientes" role="tab" aria-selected="true">
+              Atención Médica
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-btn" data-target="pantalla-familias" role="tab" aria-selected="false">
+              Familias y Vacunas
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-btn" data-target="pantalla-adultos" role="tab" aria-selected="false">
+              Adultos Mayores
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Banner de estado del sistema -->
+  <div id="system-toast" class="system-toast hidden" role="status" aria-live="polite"></div>
+
+  <main class="container main-content">
+    <!-- =========================================================================
+         PANTALLA 1: PACIENTES QUE BUSCAN ATENCIÓN MÉDICA
+    ========================================================================== -->
+    <section id="pantalla-pacientes" class="screen-section active" aria-labelledby="title-pacientes">
+      <div class="section-intro">
+        <h1 id="title-pacientes">Encuentra atención médica</h1>
+        <p>Busca centros de salud disponibles, filtra por especialidad u horario y reserva tu cita de forma rápida.</p>
+      </div>
+
+      <!-- Barra de búsqueda y filtros -->
+      <form id="form-filtros-pacientes" class="filter-panel" aria-label="Búsqueda y filtros de centros médicos">
+        <div class="filter-grid">
+          <div class="form-group">
+            <label for="pac-busqueda">Buscar centro médico</label>
+            <input type="text" id="pac-busqueda" placeholder="Nombre del centro, médico o especialidad...">
+          </div>
+          <div class="form-group">
+            <label for="pac-ubicacion">Sede o ubicación</label>
+            <select id="pac-ubicacion">
+              <option value="todos">Todas las sedes</option>
+              <option value="Miraflores">Miraflores</option>
+              <option value="San Isidro">San Isidro</option>
+              <option value="Jesús María">Jesús María</option>
+              <option value="Surco">Surco</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="pac-especialidad">Especialidad</label>
+            <select id="pac-especialidad">
+              <option value="todos">Todas las especialidades</option>
+              <option value="Medicina General">Medicina General</option>
+              <option value="Cardiología">Cardiología</option>
+              <option value="Dermatología">Dermatología</option>
+              <option value="Traumatología">Traumatología</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="pac-horario">Horario</label>
+            <select id="pac-horario">
+              <option value="todos">Todos los horarios</option>
+              <option value="Mañana">Mañana (08:00 - 13:00)</option>
+              <option value="Tarde">Tarde (14:00 - 19:00)</option>
+              <option value="Noche">Noche (19:00 - 22:00)</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-actions-bar">
+          <span class="status-counter">Mostrando <strong id="pac-total-resultados">0</strong> centros disponibles</span>
+          <button type="button" id="btn-pac-limpiar" class="btn btn-outline">Limpiar filtros</button>
+        </div>
+      </form>
+
+      <!-- Sección del asistente de IA con recomendaciones de centros médicos -->
+      <aside class="ai-assistant-card" aria-labelledby="ai-pac-heading">
+        <div class="ai-header">
+          <span class="ai-badge">Demostración de IA Simulada</span>
+          <h2 id="ai-pac-heading">Asistente Inteligente de Atención Médica</h2>
+        </div>
+        <p class="ai-subtitle">
+          Selecciona tus preferencias para recibir una sugerencia personalizada. Puedes revisar el motivo, aceptar, modificar o rechazar la recomendación.
+        </p>
+        <div class="ai-form-row">
+          <select id="ai-pac-esp" aria-label="Especialidad sugerida">
+            <option value="Medicina General">Medicina General</option>
+            <option value="Cardiología">Cardiología</option>
+            <option value="Dermatología">Dermatología</option>
+            <option value="Traumatología">Traumatología</option>
+          </select>
+          <select id="ai-pac-ubi" aria-label="Ubicación preferida">
+            <option value="todos">Cualquier ubicación</option>
+            <option value="Miraflores">Miraflores</option>
+            <option value="San Isidro">San Isidro</option>
+            <option value="Jesús María">Jesús María</option>
+            <option value="Surco">Surco</option>
+          </select>
+          <select id="ai-pac-hor" aria-label="Horario preferido">
+            <option value="Mañana">Horario Mañana</option>
+            <option value="Tarde">Horario Tarde</option>
+            <option value="Noche">Horario Noche</option>
+          </select>
+          <button type="button" id="btn-ai-pac-generar" class="btn btn-accent">Sugerir centro con IA</button>
+        </div>
+        <div id="ai-pac-resultado" class="ai-result-box hidden"></div>
+      </aside>
+
+      <!-- Tarjetas de centros médicos -->
+      <div id="lista-centros-medicos" class="cards-grid" aria-live="polite"></div>
+
+      <!-- Modal de Reserva de Cita Médica -->
+      <div id="modal-cita" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-cita-titulo">
+        <div class="modal-dialog">
+          <div class="modal-top">
+            <h2 id="modal-cita-titulo">Reservar cita médica</h2>
+            <button type="button" id="btn-cerrar-modal-cita" class="close-btn" aria-label="Cerrar">&times;</button>
+          </div>
+
+          <form id="form-reserva-medica" novalidate>
+            <input type="hidden" id="cita-centro-id">
+            <div id="cita-resumen-centro" class="summary-highlight"></div>
+
+            <div class="form-group">
+              <label for="cita-nombre">Nombre completo del paciente *</label>
+              <input type="text" id="cita-nombre" placeholder="Ej. Laura Gómez Silva" required>
+              <span class="field-error" id="err-cita-nombre"></span>
+            </div>
+
+            <div class="grid-2-cols">
+              <div class="form-group">
+                <label for="cita-dni">DNI (8 dígitos) *</label>
+                <input type="text" id="cita-dni" maxlength="8" placeholder="Ej. 45891234" required>
+                <span class="field-error" id="err-cita-dni"></span>
+              </div>
+              <div class="form-group">
+                <label for="cita-fecha">Fecha de atención *</label>
+                <input type="date" id="cita-fecha" required>
+                <span class="field-error" id="err-cita-fecha"></span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="cita-hora">Horario disponible *</label>
+              <select id="cita-hora" required>
+                <option value="">Elige una hora</option>
+                <option value="08:30 AM">08:30 AM</option>
+                <option value="11:00 AM">11:00 AM</option>
+                <option value="03:30 PM">03:30 PM</option>
+                <option value="06:00 PM">06:00 PM</option>
+              </select>
+              <span class="field-error" id="err-cita-hora"></span>
+            </div>
+
+            <div class="modal-footer-btns">
+              <button type="button" id="btn-cancelar-cita" class="btn btn-outline">Cancelar</button>
+              <button type="submit" class="btn btn-accent">Confirmar reserva</button>
+            </div>
+          </form>
+
+          <!-- Mensaje de confirmación después de reservar una cita -->
+          <div id="cita-confirmacion-panel" class="confirmation-panel hidden">
+            <div class="success-icon" aria-hidden="true">✓</div>
+            <h3>¡Tu cita médica ha sido reservada!</h3>
+            <p id="cita-confirmacion-texto"></p>
+            <button type="button" id="btn-finalizar-cita" class="btn btn-primary">Volver a centros médicos</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         PANTALLA 2: PADRES, MADRES Y CUIDADORES
+    ========================================================================== -->
+    <section id="pantalla-familias" class="screen-section" aria-labelledby="title-familias">
+      <div class="section-intro">
+        <h1 id="title-familias">Campañas para tu familia</h1>
+        <p>Encuentra jornadas de vacunación por edad, fecha o distrito, revisa requisitos e inscribe a tus hijos o familiares.</p>
+      </div>
+
+      <!-- Filtros por edad, fecha y ubicación -->
+      <form id="form-filtros-familias" class="filter-panel" aria-label="Filtros de campañas de vacunación">
+        <div class="filter-grid filter-grid-3">
+          <div class="form-group">
+            <label for="fam-edad">Edad del integrante</label>
+            <select id="fam-edad">
+              <option value="todos">Todas las edades</option>
+              <option value="0-5">0 a 5 años (Primera infancia)</option>
+              <option value="6-12">6 a 12 años (Edad escolar)</option>
+              <option value="13-17">13 a 17 años (Adolescentes)</option>
+              <option value="familia">Toda la familia</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="fam-fecha">Fecha disponible</label>
+            <select id="fam-fecha">
+              <option value="todos">Todas las fechas</option>
+              <option value="Esta semana">Esta semana</option>
+              <option value="Fin de semana">Próximo fin de semana</option>
+              <option value="Este mes">Durante este mes</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="fam-ubicacion">Ubicación</label>
+            <select id="fam-ubicacion">
+              <option value="todos">Todas las ubicaciones</option>
+              <option value="Hospital del Niño - Breña">Breña</option>
+              <option value="Polideportivo San Borja">San Borja</option>
+              <option value="Parque Kennedy - Miraflores">Miraflores</option>
+              <option value="Centro Comunal Surco">Surco</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-actions-bar">
+          <span class="status-counter">Campañas encontradas: <strong id="fam-total-resultados">0</strong></span>
+          <button type="button" id="btn-fam-limpiar" class="btn btn-outline">Mostrar todas</button>
+        </div>
+      </form>
+
+      <!-- Sección del asistente de IA con recomendaciones de campañas -->
+      <aside class="ai-assistant-card" aria-labelledby="ai-fam-heading">
+        <div class="ai-header">
+          <span class="ai-badge">Demostración de IA Simulada</span>
+          <h2 id="ai-fam-heading">Asistente Familiar de Vacunación</h2>
+        </div>
+        <p class="ai-subtitle">
+          Indica la edad de tu hijo(a) o familiar y el motivo de consulta para sugerir la campaña adecuada.
+        </p>
+        <div class="ai-form-row">
+          <input type="number" id="ai-fam-edad" min="0" max="100" value="5" aria-label="Edad en años">
+          <select id="ai-fam-motivo" aria-label="Necesidad de vacunación">
+            <option value="regular">Esquema regular / refuerzo por edad</option>
+            <option value="estacional">Prevención estacional (Influenza)</option>
+            <option value="escolar">Control escolar obligatorio</option>
+          </select>
+          <button type="button" id="btn-ai-fam-generar" class="btn btn-accent">Recomendar campaña IA</button>
+        </div>
+        <div id="ai-fam-resultado" class="ai-result-box hidden"></div>
+      </aside>
+
+      <!-- Tarjetas de campañas de vacunación -->
+      <div id="lista-campanas-vacunacion" class="cards-grid" aria-live="polite"></div>
+
+      <!-- Modal de Inscripción en Campaña -->
+      <div id="modal-vacuna" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-vac-titulo">
+        <div class="modal-dialog">
+          <div class="modal-top">
+            <h2 id="modal-vac-titulo">Inscribirse en campaña</h2>
+            <button type="button" id="btn-cerrar-modal-vac" class="close-btn" aria-label="Cerrar">&times;</button>
+          </div>
+
+          <form id="form-inscripcion-campana" novalidate>
+            <input type="hidden" id="vac-campana-id">
+            <div id="vac-resumen-campana" class="summary-highlight"></div>
+
+            <div class="form-group">
+              <label for="vac-responsable">Nombre del padre, madre o cuidador *</label>
+              <input type="text" id="vac-responsable" placeholder="Ej. Carla Mendoza Ríos" required>
+              <span class="field-error" id="err-vac-responsable"></span>
+            </div>
+
+            <div class="grid-2-cols">
+              <div class="form-group">
+                <label for="vac-beneficiario">Nombre del menor o familiar *</label>
+                <input type="text" id="vac-beneficiario" placeholder="Ej. Diego Mendoza" required>
+                <span class="field-error" id="err-vac-beneficiario"></span>
+              </div>
+              <div class="form-group">
+                <label for="vac-edad-input">Edad (años) *</label>
+                <input type="number" id="vac-edad-input" min="0" max="110" placeholder="Ej. 5" required>
+                <span class="field-error" id="err-vac-edad"></span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="vac-telefono">Celular de contacto (9 dígitos) *</label>
+              <input type="tel" id="vac-telefono" maxlength="9" placeholder="Ej. 987654321" required>
+              <span class="field-error" id="err-vac-telefono"></span>
+            </div>
+
+            <div class="modal-footer-btns">
+              <button type="button" id="btn-cancelar-vac" class="btn btn-outline">Cancelar</button>
+              <button type="submit" class="btn btn-accent">Confirmar inscripción</button>
+            </div>
+          </form>
+
+          <!-- Mensaje de confirmación después de realizar una inscripción -->
+          <div id="vac-confirmacion-panel" class="confirmation-panel hidden">
+            <div class="success-icon" aria-hidden="true">✓</div>
+            <h3>¡Inscripción registrada con éxito!</h3>
+            <p id="vac-confirmacion-texto"></p>
+            <button type="button" id="btn-finalizar-vac" class="btn btn-primary">Volver a campañas</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         PANTALLA 3: ADULTOS MAYORES Y PERSONAS CON POCA EXPERIENCIA DIGITAL
+    ========================================================================== -->
+    <section id="pantalla-adultos" class="screen-section senior-mode" aria-labelledby="title-adultos">
+      <div class="section-intro">
+        <h1 id="title-adultos">Te ayudamos a cuidar tu bienestar</h1>
+        <p class="senior-lead">Toca una de las tres opciones grandes de abajo. Todo está explicado con palabras claras y paso a paso.</p>
+      </div>
+
+      <!-- Accesos grandes, visibles y fáciles de identificar -->
+      <div class="senior-menu-grid" role="group" aria-label="Opciones principales para adultos mayores">
+        <button type="button" class="senior-tile-btn active" data-senior-view="vista-mis-citas">
+          <span class="tile-emoji" aria-hidden="true">📅</span>
+          <span class="tile-title">Mis citas</span>
+          <span class="tile-desc">Mira la fecha y hora de tus próximas consultas</span>
+        </button>
+
+        <button type="button" class="senior-tile-btn" data-senior-view="vista-realizar-tramite">
+          <span class="tile-emoji" aria-hidden="true">📝</span>
+          <span class="tile-title">Realizar trámite</span>
+          <span class="tile-desc">Pide recetas o constancias paso a paso</span>
+        </button>
+
+        <button type="button" class="senior-tile-btn" data-senior-view="vista-recomendaciones">
+          <span class="tile-emoji" aria-hidden="true">❤️</span>
+          <span class="tile-title">Recomendaciones</span>
+          <span class="tile-desc">Consejos sencillos para sentirte bien cada día</span>
+        </button>
+      </div>
+
+      <div class="senior-layout">
+        <!-- Panel principal del segmento 3 -->
+        <div class="senior-content-box">
+          <!-- Subvista 1: Mis citas -->
+          <div id="vista-mis-citas" class="senior-subview active">
+            <h2>Mis citas médicas</h2>
+            <p class="orientacion-msg">Aquí tienes tus próximas citas confirmadas. Recuerda llegar 15 minutos antes.</p>
+            <div id="senior-lista-citas" class="senior-stack"></div>
+          </div>
+
+          <!-- Subvista 2: Formulario sencillo dividido en pasos -->
+          <div id="vista-realizar-tramite" class="senior-subview hidden">
+            <div class="wizard-top">
+              <h2>Realizar trámite médico</h2>
+              <span id="wizard-step-indicator" class="step-pill" aria-live="polite">Paso 1 de 3</span>
+            </div>
+
+            <div class="progress-bar-bg" aria-hidden="true">
+              <div id="wizard-progress-fill" class="progress-bar-fill" style="width: 33.33%;"></div>
+            </div>
+
+            <form id="form-tramite-guiado" novalidate>
+              <!-- Paso 1 -->
+              <div class="wizard-pane active" data-step="1">
+                <p class="orientacion-msg"><strong>Paso 1:</strong> Elige el trámite que necesitas y el centro donde te atiendes.</p>
+                <div class="form-group">
+                  <label for="am-tipo-tramite" class="senior-label">¿Qué trámite deseas solicitar?</label>
+                  <select id="am-tipo-tramite" class="senior-control">
+                    <option value="Renovación de receta médica">Renovación de receta médica</option>
+                    <option value="Constancia de atención médica">Constancia de atención médica</option>
+                    <option value="Orden de análisis de sangre">Orden de análisis de sangre</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="am-centro-tramite" class="senior-label">¿En qué centro médico te atiendes?</label>
+                  <select id="am-centro-tramite" class="senior-control">
+                    <option value="Policlínico Miraflores">Policlínico Miraflores</option>
+                    <option value="Centro Médico Jesús María">Centro Médico Jesús María</option>
+                    <option value="Hospital Rebagliati - Consulta Externa">Hospital Rebagliati - Consulta Externa</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Paso 2 -->
+              <div class="wizard-pane hidden" data-step="2">
+                <p class="orientacion-msg"><strong>Paso 2:</strong> Escribe tu nombre y tu DNI para ubicar tu historia clínica.</p>
+                <div class="form-group">
+                  <label for="am-nombre" class="senior-label">Escribe tu nombre y apellido completo</label>
+                  <input type="text" id="am-nombre" class="senior-control" placeholder="Ejemplo: Elena Morales Vargas">
+                  <span class="field-error" id="err-am-nombre"></span>
+                </div>
+                <div class="form-group">
+                  <label for="am-dni" class="senior-label">Escribe tu número de DNI (8 números)</label>
+                  <input type="text" id="am-dni" maxlength="8" class="senior-control" placeholder="Ejemplo: 07894512">
+                  <span class="field-error" id="err-am-dni"></span>
+                </div>
+              </div>
+
+              <!-- Paso 3 -->
+              <div class="wizard-pane hidden" data-step="3">
+                <p class="orientacion-msg"><strong>Paso 3:</strong> Revisa que tus datos estén correctos antes de terminar.</p>
+                <div id="am-resumen-datos" class="summary-highlight senior-summary"></div>
+              </div>
+
+              <!-- Botones claros para Regresar y Continuar -->
+              <div class="wizard-controls">
+                <button type="button" id="btn-am-regresar" class="btn btn-outline btn-senior" disabled>Regresar</button>
+                <button type="button" id="btn-am-continuar" class="btn btn-accent btn-senior">Continuar</button>
+                <button type="submit" id="btn-am-enviar" class="btn btn-accent btn-senior hidden">Enviar solicitud</button>
+              </div>
+            </form>
+
+            <!-- Confirmación del trámite -->
+            <div id="am-tramite-confirmacion" class="confirmation-panel hidden">
+              <div class="success-icon" aria-hidden="true">✓</div>
+              <h3>¡Tu trámite fue enviado!</h3>
+              <p id="am-confirmacion-texto"></p>
+              <button type="button" id="btn-am-otro-tramite" class="btn btn-primary btn-senior">Hacer otro trámite</button>
+            </div>
+          </div>
+
+          <!-- Subvista 3: Recomendaciones preventivas -->
+          <div id="vista-recomendaciones" class="senior-subview hidden">
+            <h2>Recomendaciones para tu bienestar</h2>
+            <p class="orientacion-msg">Consejos prácticos y fáciles de seguir para cuidar tu salud todos los días.</p>
+            <div id="senior-lista-consejos" class="senior-stack"></div>
+          </div>
+        </div>
+
+        <!-- Sección de asistente virtual con el mensaje "¿Necesitas ayuda?" -->
+        <aside class="senior-ai-box" aria-labelledby="senior-ai-title">
+          <div class="ai-header">
+            <span class="ai-badge">Demostración de IA Simulada</span>
+            <h2 id="senior-ai-title">¿Necesitas ayuda?</h2>
+          </div>
+          <p id="senior-ai-texto" class="senior-speech-bubble">
+            Hola, estoy aquí para guiarte. Puedes revisar tus citas, pedir una receta paso a paso o continuar por tu cuenta cuando desees.
+          </p>
+          <div class="senior-ai-buttons">
+            <button type="button" id="btn-am-ai-explicar" class="btn btn-primary btn-block">Explicar este paso</button>
+            <button type="button" id="btn-am-ai-ejemplo" class="btn btn-outline btn-block">Ver un ejemplo sencillo</button>
+            <button type="button" id="btn-am-ai-ignorar" class="btn btn-text btn-block">Continuar sin asistente</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">
+      <p><strong>Salud al Día</strong> — Plataforma digital de salud accesible e inclusiva. Información referencial de demostración.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
